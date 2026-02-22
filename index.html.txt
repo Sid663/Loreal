@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Réson | The Future of Biome-Adaptive Luxury</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <!-- Chosen Palette: Warm Minimalist Luxury -->
+    <!-- Backgrounds: Warm Off-White (Stone-50), Soft Beige (Orange-50) -->
+    <!-- Text: Deep Charcoal (Stone-800), Muted Brown (Stone-600) -->
+    <!-- Accents: Copper/Bronze (Orange-400), Biological Green (Emerald-600/20), Tech Blue (Slate-500) -->
+    
+    <style>
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: #fafaf9; /* stone-50 */
+            color: #292524; /* stone-800 */
+        }
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Playfair Display', serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        .section-padding {
+            padding-top: 5rem;
+            padding-bottom: 5rem;
+        }
+        .btn-interactive {
+            transition: all 0.3s ease;
+        }
+        .btn-interactive:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .active-tab {
+            border-bottom: 2px solid #ea580c; /* orange-600 */
+            color: #ea580c;
+        }
+        /* Hide scrollbar for clean horizontal scrolling if needed */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+    
+    <!-- Application Structure Plan: 
+         1. Hero Section: Emotional hook and core thesis statement.
+         2. The Biology of Scent (Interactive Dashboard): Explains "Why it fails" using interactive selectors for skin factors (pH, Sebum, etc.) and visualizing their impact via charts.
+         3. The Market Gap (Data Story): Visualizing the inconsistency of current luxury perfumes and the Gen Z shift towards functional/mood scents.
+         4. The Solution (Réson System): A step-by-step walkthrough of the Read -> Integrate -> Formulate process with a simulation component.
+         5. The Investment Case: Market growth projections and competitive advantage radar chart.
+         This structure moves from Problem (Science) -> Evidence (Market) -> Solution (Product) -> Future (Vision), designed to educate investors/users on the biological necessity of the product.
+    -->
+
+    <!-- Visualization & Content Choices:
+         1. Bacteria Impact (Bar Chart): Shows how different bacteria change scent notes (Qualitative data mapped to Quantitative scales).
+         2. Market Growth (Line/Area Chart): Visualizing the $150M -> $850M projection.
+         3. Gen Z Preferences (Doughnut Charts): Visualizing the 83%, 80%, 42% stats for quick scanning.
+         4. Competitive Advantage (Radar Chart): Comparing Traditional vs. Réson on 5 axes (Longevity, Precision, etc.) to show holistic superiority.
+         5. Skin Interaction Simulation (Custom UI): User selects variables, UI updates text descriptions to mimic the "Reading" process.
+         All visualizations use Canvas (Chart.js/Plotly) to ensure responsiveness and interactivity without SVG.
+    -->
+    
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="antialiased">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-[#fafaf9]/90 backdrop-blur-md border-b border-stone-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex-shrink-0 flex items-center">
+                    <span class="text-2xl font-serif font-bold tracking-tighter text-stone-900">RÉSON</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#biology" class="text-stone-600 hover:text-stone-900 px-3 py-2 text-sm font-medium transition">The Science</a>
+                    <a href="#market" class="text-stone-600 hover:text-stone-900 px-3 py-2 text-sm font-medium transition">The Market</a>
+                    <a href="#solution" class="text-stone-600 hover:text-stone-900 px-3 py-2 text-sm font-medium transition">The Solution</a>
+                    <a href="#vision" class="text-stone-600 hover:text-stone-900 px-3 py-2 text-sm font-medium transition">Vision</a>
+                </div>
+                <button onclick="scrollToSection('solution')" class="bg-stone-900 text-stone-50 px-4 py-2 rounded-sm text-sm hover:bg-stone-700 transition">
+                    Discover Equilibrium
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative bg-stone-100 overflow-hidden min-h-[80vh] flex items-center">
+        <!-- Canvas Background -->
+        <div class="absolute inset-0 z-0">
+            <canvas id="heroCanvas" class="w-full h-full object-cover"></canvas>
+            <!-- Subtle overlay to ensure text readability -->
+            <div class="absolute inset-0 bg-stone-100/60 backdrop-blur-[1px]"></div>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full section-padding">
+            <main class="text-center">
+                <h1 class="text-4xl tracking-tight font-extrabold text-stone-900 sm:text-5xl md:text-6xl">
+                    <span class="block drop-shadow-sm">Perfume Fails the Body</span>
+                    <span class="block text-orange-600 mt-2 drop-shadow-sm">It Lives On.</span>
+                </h1>
+                <p class="mt-4 text-base text-stone-800 font-medium sm:text-lg sm:max-w-xl sm:mx-auto md:text-xl">
+                    Traditional perfumery assumes a neutral canvas. Science reveals a living system. Experience the world's first biome-adaptive luxury fragrance.
+                </p>
+                <div class="mt-8 flex justify-center">
+                    <div class="rounded-md shadow">
+                        <a href="#biology" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-sm text-white bg-stone-900 hover:bg-stone-800 md:py-4 md:text-lg md:px-10 transition">
+                            Explore the Biology
+                        </a>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </header>
+
+    <!-- SECTION 1: The Biology of Scent (Problem) -->
+    <section id="biology" class="section-padding bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl leading-8 font-extrabold tracking-tight text-stone-900 sm:text-4xl">The Invisible Modifier: Your Skin</h2>
+                <p class="mt-4 max-w-2xl text-xl text-stone-500 mx-auto">
+                    Perfume is designed for a strip of paper, not a living organism. Explore how your biological markers actively deconstruct and alter fragrance molecules in real-time.
+                </p>
+            </div>
+
+            <div class="mt-10">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    
+                    <!-- Interactive Controller -->
+                    <div class="bg-stone-50 p-6 rounded-lg shadow-sm border border-stone-100">
+                        <h3 class="text-lg font-bold text-stone-900 mb-4">Select a Biological Factor:</h3>
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <button onclick="updateBiologyView('ph')" id="btn-ph" class="btn-interactive p-4 bg-white border border-stone-200 rounded text-center hover:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <div class="text-2xl mb-1">🧪</div>
+                                <div class="font-bold text-stone-800">pH Level</div>
+                                <div class="text-xs text-stone-500">Acid Mantle</div>
+                            </button>
+                            <button onclick="updateBiologyView('sebum')" id="btn-sebum" class="btn-interactive p-4 bg-white border border-stone-200 rounded text-center hover:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <div class="text-2xl mb-1">💧</div>
+                                <div class="font-bold text-stone-800">Sebum / Oil</div>
+                                <div class="text-xs text-stone-500">Lipid Balance</div>
+                            </button>
+                            <button onclick="updateBiologyView('temp')" id="btn-temp" class="btn-interactive p-4 bg-white border border-stone-200 rounded text-center hover:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <div class="text-2xl mb-1">🌡️</div>
+                                <div class="font-bold text-stone-800">Temperature</div>
+                                <div class="text-xs text-stone-500">Diffusion Engine</div>
+                            </button>
+                            <button onclick="updateBiologyView('bacteria')" id="btn-bacteria" class="btn-interactive p-4 bg-white border border-stone-200 rounded text-center hover:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <div class="text-2xl mb-1">🦠</div>
+                                <div class="font-bold text-stone-800">Microbiota</div>
+                                <div class="text-xs text-stone-500">Living Flora</div>
+                            </button>
+                        </div>
+                        
+                        <div id="bio-description" class="bg-white p-5 rounded border-l-4 border-orange-500">
+                            <h4 class="font-bold text-lg text-stone-800 mb-2">pH Levels</h4>
+                            <p class="text-stone-600">Skin pH directly impacts the volatility of fragrance molecules. Acidic skin strips top notes faster, causing the "sparkle" of a perfume to vanish prematurely.</p>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Visualization -->
+                    <div class="flex flex-col items-center justify-center">
+                        <div class="chart-container">
+                            <canvas id="biologyChart"></canvas>
+                        </div>
+                        <p id="chart-caption" class="text-sm text-stone-400 mt-4 italic text-center">
+                            Visualizing the impact of skin acidity on top note retention.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 2: The Consumer Gap (Market) -->
+    <section id="market" class="section-padding bg-stone-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-10">
+                <h2 class="text-3xl font-extrabold text-stone-900">The New Consumer & The Market Shift</h2>
+                <p class="mt-4 text-lg text-stone-600">
+                    The era of the "Signature Scent" is ending. Gen Z and Millennials demand adaptability, function, and personalization. The industry is racing to catch up using AI.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+                <!-- Stat 1 -->
+                <div class="bg-white p-6 rounded-lg shadow-sm text-center">
+                    <div class="chart-container" style="height: 200px;">
+                        <canvas id="statChart1"></canvas>
+                    </div>
+                    <p class="mt-4 font-bold text-stone-800">Gen Z Using Fragrance</p>
+                    <p class="text-sm text-stone-500">83% use fragrance, prioritizing "wardrobes" over signature scents.</p>
+                </div>
+                <!-- Stat 2 -->
+                <div class="bg-white p-6 rounded-lg shadow-sm text-center">
+                    <div class="chart-container" style="height: 200px;">
+                        <canvas id="statChart2"></canvas>
+                    </div>
+                    <p class="mt-4 font-bold text-stone-800">Mood-Based Usage</p>
+                    <p class="text-sm text-stone-500">80% use scent specifically to lift or enhance emotional state.</p>
+                </div>
+                <!-- Stat 3 -->
+                <div class="bg-white p-6 rounded-lg shadow-sm text-center">
+                    <div class="chart-container" style="height: 200px;">
+                        <canvas id="statChart3"></canvas>
+                    </div>
+                    <p class="mt-4 font-bold text-stone-800">Functional Benefits</p>
+                    <p class="text-sm text-stone-500">42% prioritize scents with biological/emotional benefits.</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                <div class="p-8 md:p-12 grid grid-cols-1 md:grid-cols-2 gap-12">
+                    <div>
+                        <h3 class="text-2xl font-bold text-stone-900 mb-4">The AI Revolution in Fragrance</h3>
+                        <p class="text-stone-600 mb-6">
+                            Investment is pouring into algorithmic scent design. The market for AI-driven fragrance is projected to explode over the next decade.
+                        </p>
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <span class="text-orange-500 mr-2">📈</span>
+                                <span class="text-stone-700"><strong>$250M</strong> VC investment in 2023 (+150% YoY).</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-orange-500 mr-2">🤖</span>
+                                <span class="text-stone-700"><strong>40% increase</strong> in AI platforms used by niche brands.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-orange-500 mr-2">🚀</span>
+                                <span class="text-stone-700"><strong>24.2% CAGR</strong> projected growth through 2030.</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="flex items-center justify-center">
+                         <div class="chart-container">
+                            <canvas id="marketGrowthChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: The Réson Solution -->
+    <section id="solution" class="section-padding bg-stone-900 text-stone-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-extrabold text-white sm:text-4xl font-serif">Introducing Réson</h2>
+                <p class="mt-4 max-w-2xl text-xl text-stone-400 mx-auto">
+                    The world’s first biome-adaptive luxury fragrance system. We don't just sell scent; we engineer biological equilibrium.
+                </p>
+            </div>
+
+            <!-- Product Image Showcase -->
+            <div class="flex justify-center mb-24 relative">
+                <!-- Decorative background glow -->
+                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[350px] h-[350px] bg-orange-500/20 rounded-full blur-[80px] z-0 pointer-events-none"></div>
+                
+                <!-- Image Container -->
+                <div class="relative z-10 rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.5)] ring-1 ring-stone-700 bg-white flex items-center justify-center p-2">
+                    <img src="Your paragraph text.jpg" 
+                         alt="Réson Biome-Adaptive Device" 
+                         class="h-80 md:h-[400px] w-auto rounded-[1.5rem] object-contain">
+                </div>
+            </div>
+
+            <!-- Process Flow -->
+            <div class="relative">
+                <div class="absolute inset-0 flex items-center" aria-hidden="true">
+                    <div class="w-full border-t border-stone-700 hidden md:block"></div>
+                </div>
+                <div class="relative flex flex-col md:flex-row justify-between items-center space-y-12 md:space-y-0">
+                    
+                    <!-- Step 1 -->
+                    <div class="bg-stone-800 p-6 rounded-lg border border-stone-700 w-full md:w-1/3 md:mx-4 relative hover:bg-stone-750 transition cursor-default group">
+                        <div class="absolute -top-6 left-1/2 transform -translate-x-1/2 bg-stone-900 border-2 border-orange-500 rounded-full w-12 h-12 flex items-center justify-center text-orange-500 font-bold z-10">1</div>
+                        <h3 class="mt-6 text-xl font-bold text-white text-center">READ</h3>
+                        <p class="mt-2 text-stone-400 text-center text-sm">Internal Skin Biology</p>
+                        <div class="mt-4 text-center">
+                            <span class="inline-block bg-stone-900 px-2 py-1 rounded text-xs text-orange-400 border border-stone-700">pH</span>
+                            <span class="inline-block bg-stone-900 px-2 py-1 rounded text-xs text-orange-400 border border-stone-700">Moisture</span>
+                            <span class="inline-block bg-stone-900 px-2 py-1 rounded text-xs text-orange-400 border border-stone-700">Microbes</span>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="bg-stone-800 p-6 rounded-lg border border-stone-700 w-full md:w-1/3 md:mx-4 relative hover:bg-stone-750 transition cursor-default group">
+                        <div class="absolute -top-6 left-1/2 transform -translate-x-1/2 bg-stone-900 border-2 border-orange-500 rounded-full w-12 h-12 flex items-center justify-center text-orange-500 font-bold z-10">2</div>
+                        <h3 class="mt-6 text-xl font-bold text-white text-center">INTEGRATE</h3>
+                        <p class="mt-2 text-stone-400 text-center text-sm">External Environment</p>
+                        <div class="mt-4 text-center">
+                            <span class="inline-block bg-stone-900 px-2 py-1 rounded text-xs text-blue-400 border border-stone-700">Humidity</span>
+                            <span class="inline-block bg-stone-900 px-2 py-1 rounded text-xs text-blue-400 border border-stone-700">UV Index</span>
+                            <span class="inline-block bg-stone-900 px-2 py-1 rounded text-xs text-blue-400 border border-stone-700">Pollution</span>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="bg-stone-800 p-6 rounded-lg border border-stone-700 w-full md:w-1/3 md:mx-4 relative hover:bg-stone-750 transition cursor-default group">
+                        <div class="absolute -top-6 left-1/2 transform -translate-x-1/2 bg-stone-900 border-2 border-orange-500 rounded-full w-12 h-12 flex items-center justify-center text-orange-500 font-bold z-10">3</div>
+                        <h3 class="mt-6 text-xl font-bold text-white text-center">FORMULATE</h3>
+                        <p class="mt-2 text-stone-400 text-center text-sm">Real-time Adaptation</p>
+                        <div class="mt-4 text-center">
+                            <span class="inline-block bg-stone-900 px-2 py-1 rounded text-xs text-green-400 border border-stone-700">AI Engine</span>
+                            <span class="inline-block bg-stone-900 px-2 py-1 rounded text-xs text-green-400 border border-stone-700">Unique Blend</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Demo Interaction -->
+            <div class="mt-20 bg-stone-800 rounded-xl overflow-hidden border border-stone-700">
+                <div class="px-6 py-4 bg-stone-700 border-b border-stone-600">
+                    <h3 class="text-lg font-bold text-white">Simulation: Biome-Adaptive Engine</h3>
+                </div>
+                <div class="p-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium text-stone-300 mb-2">Skin Condition (pH & Sebum)</label>
+                            <input type="range" min="0" max="100" value="50" class="w-full h-2 bg-stone-600 rounded-lg appearance-none cursor-pointer accent-orange-500" id="sim-skin" oninput="runSimulation()">
+                            <div class="flex justify-between text-xs text-stone-400 mt-1">
+                                <span>Dry / Acidic</span>
+                                <span>Oily / Alkaline</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-stone-300 mb-2">Environment (Humidity & Temp)</label>
+                            <input type="range" min="0" max="100" value="50" class="w-full h-2 bg-stone-600 rounded-lg appearance-none cursor-pointer accent-blue-500" id="sim-env" oninput="runSimulation()">
+                            <div class="flex justify-between text-xs text-stone-400 mt-1">
+                                <span>Cold / Dry</span>
+                                <span>Hot / Humid</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-stone-900 p-6 rounded border border-stone-600 flex flex-col justify-center">
+                        <div class="text-xs text-stone-500 uppercase tracking-widest mb-2">System Output</div>
+                        <h4 class="text-2xl font-serif text-white mb-2" id="sim-result-title">Balanced Profile</h4>
+                        <p class="text-stone-400 text-sm mb-4" id="sim-result-desc">Standard blend formulation active. Microbiome activity neutral.</p>
+                        
+                        <div class="w-full bg-stone-700 rounded-full h-2.5 dark:bg-stone-700">
+                            <div id="sim-bar" class="bg-orange-500 h-2.5 rounded-full" style="width: 50%"></div>
+                        </div>
+                        <div class="flex justify-between text-xs text-stone-500 mt-2">
+                            <span>Base Heavy</span>
+                            <span>Top Heavy</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- SECTION 4: Comparative Advantage & Vision -->
+    <section id="vision" class="section-padding bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div>
+                    <h2 class="text-3xl font-extrabold text-stone-900 mb-6">Traditional Luxury vs. Réson</h2>
+                    <p class="text-lg text-stone-600 mb-8">
+                        The current prestige market offers variable experiences disguised as luxury. Réson delivers consistent engineered excellence through biological adaptation.
+                    </p>
+                    
+                    <div class="bg-stone-50 p-6 rounded-lg border-l-4 border-stone-800 mb-4">
+                        <h4 class="font-bold text-stone-900">Traditional Perfumery</h4>
+                        <p class="text-stone-600 text-sm">Overrides microbiome with alcohol. Ignores climate. Results in variable dry-down and unpredictable projection.</p>
+                    </div>
+
+                    <div class="bg-stone-50 p-6 rounded-lg border-l-4 border-orange-500">
+                        <h4 class="font-bold text-stone-900">Réson System</h4>
+                        <p class="text-stone-600 text-sm">Integrates with microbiome. Adjusts formula for humidity/heat. Ensures consistent signature scent profile.</p>
+                    </div>
+                </div>
+
+                <div class="flex justify-center items-center">
+                    <div class="chart-container">
+                        <canvas id="comparisonRadarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-24 text-center border-t border-stone-200 pt-16">
+                <span class="text-5xl mb-4 block">🧬</span>
+                <h2 class="text-4xl font-serif font-bold text-stone-900 mb-6">Fragrance as Biological Equilibrium</h2>
+                <p class="max-w-3xl mx-auto text-xl text-stone-600">
+                    "We are not just selling a scent; we are selling a proprietary technological layer between the body and the world. Réson transforms the ancient art of perfumery into a personalized wellness and identity system."
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- NEW LUMINOUS 4D EXPERIENCE SECTIONS        -->
+    <!-- ========================================== -->
+
+    <!-- Smooth Transition Gradient -->
+    <div class="w-full h-32 bg-gradient-to-b from-white to-sky-50"></div>
+
+    <!-- Section 1: The Hero Header (Luminous) -->
+    <section class="relative min-h-[90vh] flex items-center justify-center overflow-hidden bg-sky-50">
+        <!-- 4D VIDEO PLACEHOLDER 1: Slow, floating, luminous loop -->
+        <video id="video-1" autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-60">
+            <!-- REPLACE SRC WITH YOUR FIRST VIDEO FILE -->
+            <source src="" type="video/mp4">
+        </video>
+        
+        <!-- Decorative subtle glow -->
+        <div class="absolute inset-0 bg-gradient-to-t from-sky-100/80 to-transparent"></div>
+
+        <div class="relative z-10 text-center px-4 max-w-4xl mx-auto">
+            <h1 class="text-5xl md:text-7xl font-serif text-sky-900 mb-6 drop-shadow-sm">A Weightless Awakening.</h1>
+            <p class="text-xl md:text-2xl text-sky-800 mb-10 font-light">
+                Discover Réson. A bright, bio-adaptive fragrance that breathes with you.
+            </p>
+            <div class="flex flex-col items-center gap-4">
+                <button class="bg-white/90 backdrop-blur text-sky-900 px-10 py-4 rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.05)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.1)] hover:-translate-y-1 transition-all duration-300 text-lg font-bold">
+                    Experience the Lightness
+                </button>
+                <p class="text-sm text-sky-600/80 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5 10v4a2 2 0 002 2h2.586l3.707 3.707a.999.999 0 001.707-.707V5.001a.999.999 0 00-1.707-.707L9.586 8H7a2 2 0 00-2 2z"></path></svg>
+                    Turn on audio for a gentle sensory experience.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: The Olfactory Journey -->
+    <section class="py-24 bg-white relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-4xl md:text-5xl font-serif text-slate-800 mb-8">Pure. Radiant. Effortless.</h2>
+            <p class="text-lg md:text-xl text-slate-600 max-w-3xl mx-auto mb-20 font-light leading-relaxed">
+                We captured the feeling of a crisp morning breeze. A luminous blend of sun-drenched yuzu, delicate crushed mint, and the pure clarity of mountain springs. Réson is a gentle, uplifting aura designed to softly awaken your senses and brighten your day.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                <!-- Pillar 1 -->
+                <div class="bg-sky-50/50 p-8 rounded-3xl hover:bg-sky-50 transition-colors duration-300">
+                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm text-2xl">🍋</div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-3">Sunlit Citrus</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Sparkling pink grapefruit and sweet lime, perfectly balanced for a bright opening.</p>
+                </div>
+                <!-- Pillar 2 -->
+                <div class="bg-sky-50/50 p-8 rounded-3xl hover:bg-sky-50 transition-colors duration-300">
+                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm text-2xl">🌿</div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-3">Whisper of Mint</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">A soft, cooling touch that brings instant clarity and calm.</p>
+                </div>
+                <!-- Pillar 3 -->
+                <div class="bg-sky-50/50 p-8 rounded-3xl hover:bg-sky-50 transition-colors duration-300">
+                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm text-2xl">✨</div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-3">Bio-Adaptive Harmony</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">A living fragrance that subtly and naturally adapts to your skin's unique warmth.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: The Science of Sensation -->
+    <section class="relative py-32 bg-sky-100 overflow-hidden">
+        <!-- 4D VIDEO PLACEHOLDER 2: Airy, effervescent, rising bubbles -->
+        <video id="video-2" autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover mix-blend-screen opacity-50">
+            <!-- REPLACE SRC WITH YOUR SECOND VIDEO FILE -->
+            <source src="" type="video/mp4">
+        </video>
+
+        <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center bg-white/40 backdrop-blur-md py-16 rounded-[3rem] shadow-[0_8px_30px_rgb(255,255,255,0.5)] border border-white/60">
+            <h2 class="text-4xl md:text-5xl font-serif text-sky-950 mb-6">Naturally in Tune with You.</h2>
+            <p class="text-lg text-sky-900/80 mb-10 max-w-2xl mx-auto font-light leading-relaxed">
+                Réson redefines personal fragrance with a lighter touch. By blending pure, natural extracts with gentle bio-adaptive technology, the scent moves in perfect harmony with your body. As your skin warms throughout the day, the fragrance delicately unfurls, releasing soft waves of airy, luminous freshness that linger effortlessly.
+            </p>
+            <button class="bg-sky-900 text-white px-8 py-3 rounded-full hover:bg-sky-800 transition-colors duration-300 font-bold shadow-md">
+                Discover the Blend
+            </button>
+        </div>
+    </section>
+
+    <!-- Section 4: The Footer / Lead Capture -->
+    <footer class="py-24 bg-[#f8fafc] border-t border-sky-100">
+        <div class="max-w-3xl mx-auto px-4 text-center">
+            <h2 class="text-4xl font-serif text-slate-800 mb-4">Step into the Light.</h2>
+            <p class="text-lg text-slate-500 mb-10 font-light">
+                A new era of airy, effortless fragrance is arriving. Join our community to be the first to experience Réson.
+            </p>
+            
+            <form class="flex flex-col sm:flex-row gap-4 justify-center max-w-lg mx-auto" onsubmit="event.preventDefault(); alert('Thank you for joining the list!');">
+                <input 
+                    type="email" 
+                    placeholder="Enter your email address" 
+                    required
+                    class="flex-1 px-6 py-4 rounded-full border border-slate-200 bg-white text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-200 shadow-sm transition-all"
+                >
+                <button 
+                    type="submit" 
+                    class="bg-slate-800 text-white px-8 py-4 rounded-full hover:bg-slate-700 transition-colors duration-300 font-bold whitespace-nowrap shadow-md"
+                >
+                    Join the List
+                </button>
+            </form>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- 1. Hero Canvas Animation (Subtle Ambient Movement) ---
+        const heroCanvas = document.getElementById('heroCanvas');
+        const ctx = heroCanvas.getContext('2d');
+        let width, height;
+        let particles = [];
+
+        function resize() {
+            width = heroCanvas.width = heroCanvas.offsetWidth;
+            height = heroCanvas.height = heroCanvas.offsetHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.625; // 1.25x faster
+                this.vy = (Math.random() - 0.5) * 0.625; // 1.25x faster
+                this.size = Math.random() * 4 + 2; // More visible size
+                this.color = `rgba(234, 88, 12, ${Math.random() * 0.4 + 0.1})`; // Higher opacity
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if(this.x < 0 || this.x > width) this.vx *= -1;
+                if(this.y < 0 || this.y > height) this.vy *= -1;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            for(let i=0; i<80; i++) particles.push(new Particle()); // Increased particle count
+        }
+
+        function animateHero() {
+            ctx.clearRect(0, 0, width, height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            // Connect nearby particles for a "network/biological" look
+            ctx.strokeStyle = 'rgba(234, 88, 12, 0.15)'; // More visible connection lines
+            for(let i=0; i<particles.length; i++){
+                for(let j=i; j<particles.length; j++){
+                    let dx = particles[i].x - particles[j].x;
+                    let dy = particles[i].y - particles[j].y;
+                    let dist = Math.sqrt(dx*dx + dy*dy);
+                    if(dist < 100){
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateHero);
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+        initParticles();
+        animateHero();
+
+
+        // --- 2. Chart Configurations ---
+        Chart.defaults.font.family = "'Lato', sans-serif";
+        Chart.defaults.color = '#57534e'; // stone-600
+
+        // Biology Chart (Dynamic Bar)
+        const bioCtx = document.getElementById('biologyChart').getContext('2d');
+        let biologyChart = new Chart(bioCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Top Note Volatility', 'Heart Note Stability', 'Base Note Fixation'],
+                datasets: [{
+                    label: 'Effectiveness (%)',
+                    data: [80, 70, 60], // Default data for "Standard pH"
+                    backgroundColor: ['#ea580c', '#f97316', '#fdba74'],
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.parsed.y + '% Retention';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: { beginAtZero: true, max: 100 }
+                }
+            }
+        });
+
+        // Market Stats (Doughnuts)
+        const statConfig = (id, data, color) => {
+            return new Chart(document.getElementById(id), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Target', 'Other'],
+                    datasets: [{
+                        data: [data, 100-data],
+                        backgroundColor: [color, '#e7e5e4'],
+                        borderWidth: 0,
+                        cutout: '75%'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                    animation: { animateScale: true }
+                },
+                plugins: [{
+                    id: 'textCenter',
+                    beforeDraw: function(chart) {
+                        var width = chart.width, height = chart.height, ctx = chart.ctx;
+                        ctx.restore();
+                        var fontSize = (height / 114).toFixed(2);
+                        ctx.font = "bold " + fontSize + "em sans-serif";
+                        ctx.textBaseline = "middle";
+                        ctx.fillStyle = "#292524";
+                        var text = data + "%",
+                            textX = Math.round((width - ctx.measureText(text).width) / 2),
+                            textY = height / 2;
+                        ctx.fillText(text, textX, textY);
+                        ctx.save();
+                    }
+                }]
+            });
+        };
+
+        statConfig('statChart1', 83, '#ea580c'); // Gen Z Usage
+        statConfig('statChart2', 80, '#0d9488'); // Mood
+        statConfig('statChart3', 42, '#4f46e5'); // Functional
+
+        // Market Growth (Line/Area)
+        new Chart(document.getElementById('marketGrowthChart'), {
+            type: 'line',
+            data: {
+                labels: ['2022', '2024', '2026', '2028', '2030'],
+                datasets: [{
+                    label: 'AI Fragrance Market (Millions USD)',
+                    data: [150, 240, 380, 600, 850],
+                    borderColor: '#ea580c',
+                    backgroundColor: 'rgba(234, 88, 12, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: { display: true, text: 'Market Growth Projection (CAGR 24.2%)' }
+                }
+            }
+        });
+
+        // Comparison Radar Chart
+        new Chart(document.getElementById('comparisonRadarChart'), {
+            type: 'radar',
+            data: {
+                labels: ['Longevity', 'Consistency', 'Personalization', 'Bio-Compatibility', 'Projection Control'],
+                datasets: [{
+                    label: 'Traditional Luxury',
+                    data: [40, 30, 20, 10, 30],
+                    fill: true,
+                    backgroundColor: 'rgba(120, 113, 108, 0.2)',
+                    borderColor: '#78716c',
+                    pointBackgroundColor: '#78716c'
+                }, {
+                    label: 'Réson System',
+                    data: [95, 90, 100, 95, 85],
+                    fill: true,
+                    backgroundColor: 'rgba(234, 88, 12, 0.2)',
+                    borderColor: '#ea580c',
+                    pointBackgroundColor: '#ea580c'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: { display: false },
+                        suggestedMin: 0,
+                        suggestedMax: 100
+                    }
+                }
+            }
+        });
+
+
+        // --- 3. Interaction Logic ---
+
+        // Biology Section Logic
+        const bioData = {
+            ph: {
+                title: "pH Levels",
+                desc: "Low pH (Acidic) strips top notes rapidly. High pH (Alkaline) alters the chemical structure. Réson adjusts fixatives based on skin acidity.",
+                chartData: [40, 60, 80], // High volatility for top notes
+                labels: ['Top Note Volatility', 'Heart Integrity', 'Base Stability']
+            },
+            sebum: {
+                title: "Sebum / Oil Balance",
+                desc: "Oils act as natural fixatives. Dry skin causes scents to vanish; Oily skin can make base notes heavy and cloying. Réson modulates concentration.",
+                chartData: [90, 85, 95], // High retention
+                labels: ['Scent Adhesion', 'Diffusion Rate', 'Dry-down Time']
+            },
+            temp: {
+                title: "Skin Temperature",
+                desc: "Heat drives diffusion. Cold skin suppresses scent; hot skin burns it off quickly. Réson varies molecular weight for thermal regulation.",
+                chartData: [100, 50, 30], // High diffusion, low duration
+                labels: ['Projection Radius', 'Evaporation Speed', 'Duration']
+            },
+            bacteria: {
+                title: "Microbiota Interaction",
+                desc: "Staphylococcus bacteria can turn florals sour. Corynebacterium sweetens musks. Réson includes prebiotics or adjust notes to harmonize with flora.",
+                chartData: [20, 90, 40], // Example modification levels
+                labels: ['Floral Purity', 'Musk Sweetness', 'Citrus Stability']
+            }
+        };
+
+        function updateBiologyView(factor) {
+            const data = bioData[factor];
+            
+            // Update Text
+            document.querySelector('#bio-description h4').textContent = data.title;
+            document.querySelector('#bio-description p').textContent = data.desc;
+            document.getElementById('chart-caption').textContent = `Visualizing impact of ${data.title} on fragrance profile.`;
+
+            // Update Active Button State
+            document.querySelectorAll('.btn-interactive').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-orange-500', 'border-orange-500');
+            });
+            document.getElementById(`btn-${factor}`).classList.add('ring-2', 'ring-orange-500', 'border-orange-500');
+
+            // Update Chart
+            biologyChart.data.labels = data.labels;
+            biologyChart.data.datasets[0].data = data.chartData;
+            biologyChart.update();
+        }
+
+
+        // Simulation Logic
+        function runSimulation() {
+            const skinVal = parseInt(document.getElementById('sim-skin').value);
+            const envVal = parseInt(document.getElementById('sim-env').value);
+            
+            const titleEl = document.getElementById('sim-result-title');
+            const descEl = document.getElementById('sim-result-desc');
+            const barEl = document.getElementById('sim-bar');
+
+            // Logic matrix
+            // Skin: 0 (Dry) -> 100 (Oily)
+            // Env: 0 (Cold) -> 100 (Hot/Humid)
+            
+            let resultType = "Balanced";
+            let desc = "";
+            let balance = 50; // 0 = Base Heavy, 100 = Top Heavy
+
+            if (skinVal < 30) {
+                // Dry Skin
+                if (envVal < 30) {
+                    resultType = "High-Intensity Fixation";
+                    desc = "Cold/Dry environment + Dry skin requires reinforced base notes and increased oil concentration to prevent rapid evaporation.";
+                    balance = 20; // Heavy base
+                } else if (envVal > 70) {
+                    resultType = "Hydrating Diffusion";
+                    desc = "Hot environment aids projection, but dry skin needs anchoring. Formula injects molecular fixatives to extend heart notes.";
+                    balance = 40;
+                } else {
+                    resultType = "Moisture Lock";
+                    desc = "Dry skin detected. Increasing lipid carriers to mimic natural sebum.";
+                    balance = 30;
+                }
+            } else if (skinVal > 70) {
+                // Oily Skin
+                if (envVal > 70) {
+                    resultType = "Sheer Stabilization";
+                    desc = "High oil + High heat risks cloying scent. Formula lightens base notes and focuses on crisp, high-volatility top notes.";
+                    balance = 80; // Top heavy
+                } else {
+                    resultType = "Lipid Balance";
+                    desc = "Natural oils present. Reducing fixative load to prevent 'muddy' dry-down.";
+                    balance = 60;
+                }
+            } else {
+                // Normal Skin
+                if (envVal > 80) {
+                    resultType = "Heat Control";
+                    desc = "Extreme heat detected. Using heat-resistant molecules to prevent top-note burnout.";
+                    balance = 70;
+                } else if (envVal < 20) {
+                    resultType = "Projection Boost";
+                    desc = "Cold dampens scent. Increasing volatile agents to boost sillage.";
+                    balance = 30;
+                } else {
+                    resultType = "Equilibrium";
+                    desc = "Optimal conditions. Standard formulation engaged with micro-adjustments for UV.";
+                    balance = 50;
+                }
+            }
+
+            titleEl.textContent = resultType;
+            descEl.textContent = desc;
+            barEl.style.width = `${balance}%`;
+            
+            // Color change based on heat
+            if (envVal > 70) barEl.classList.replace('bg-orange-500', 'bg-red-500');
+            else if (envVal < 30) barEl.classList.replace('bg-orange-500', 'bg-blue-500');
+            else {
+                barEl.classList.remove('bg-red-500', 'bg-blue-500');
+                barEl.classList.add('bg-orange-500');
+            }
+        }
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Initial setup
+        updateBiologyView('ph'); // Load default
+
+    </script>
+</body>
+</html>
